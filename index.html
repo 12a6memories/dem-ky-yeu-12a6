@@ -1,1 +1,264 @@
 
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đêm kỷ yếu 12A6</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#fbf5f3;color:#453647;
+ font-family:Georgia,serif;min-height:100vh;
+}
+.container{max-width:720px;margin:auto;padding:45px 20px}
+header{text-align:center;margin-bottom:35px}
+header small{letter-spacing:3px;color:#a27b91}
+h1{font-size:clamp(42px,8vw,65px);font-weight:normal;margin:20px 0 12px}
+header p{font-family:Arial,sans-serif;color:#8c7c88;line-height:1.7}
+.stars{color:#b88ca5;font-size:22px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.card{
+ background:#fff;border:1px solid #eadde4;border-radius:18px;
+ padding:25px 20px;text-align:left;cursor:pointer;color:inherit;
+ transition:.2s;min-height:155px;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 25px #72566a15}
+.card .symbol{font-size:26px}
+.card h2{font-size:23px;font-weight:normal;margin:13px 0 8px}
+.card p{font:13px/1.5 Arial,sans-serif;color:#91838d;margin:0}
+.panel{
+ display:none;background:#fff;border:1px solid #eadde4;
+ border-radius:18px;padding:25px;margin-top:20px;
+}
+.panel.active{display:block}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel h2{font-weight:normal;font-size:26px}
+.back,.secondary{
+ border:0;background:#f5edf1;color:#76576d;
+ padding:10px 14px;border-radius:20px;cursor:pointer
+}
+label{display:block;font:600 14px Arial,sans-serif;margin:18px 0 8px}
+input,textarea{
+ width:100%;padding:13px;border:1px solid #e6dbe1;
+ border-radius:10px;font:15px Arial,sans-serif;outline:none
+}
+input:focus,textarea:focus{border-color:#a77b99}
+textarea{height:125px;resize:vertical}
+.send{
+ width:100%;padding:14px;border:0;border-radius:10px;
+ background:#76576d;color:white;font-size:15px;
+ cursor:pointer;margin-top:20px
+}
+.send:disabled{opacity:.5}
+.status{font:14px/1.5 Arial,sans-serif;margin-top:13px}
+.success{color:#28754e}.error{color:#b33e50}
+.note{font:12px/1.6 Arial,sans-serif;color:#968994}
+footer{text-align:center;color:#a397a0;font:12px Arial,sans-serif;margin:35px 0}
+.admin{display:none;background:white;border:1px solid #eadde4;border-radius:16px;padding:20px;margin-top:15px}
+.admin.active{display:block}
+.entry{border-top:1px solid #eee;padding:14px 0;font:14px/1.6 Arial,sans-serif;overflow-wrap:anywhere}
+.entry p{white-space:pre-wrap}
+@media(max-width:540px){.cards{grid-template-columns:1fr}.container{padding-top:25px}}
+</style>
+</head>
+<body>
+<main class="container">
+<header>
+ <small>MỘT ĐÊM · MỘT CHÚT THANH XUÂN</small>
+ <h1>Đêm kỷ yếu<br>12A6</h1>
+ <p>Có những điều muốn hỏi, có những tâm tư muốn gửi lại.<br>
+ Hãy để chúng mình giữ hộ bạn một chút thanh xuân.</p>
+ <div class="stars">✦ ✧ ✦</div>
+</header>
+
+<div class="cards" id="home">
+ <button class="card" onclick="showPanel('question')">
+  <div class="symbol">✉</div>
+  <h2>Đặt câu hỏi ẩn danh</h2>
+  <p>Gửi một câu hỏi đến người bạn muốn hỏi.</p>
+ </button>
+ <button class="card" onclick="showPanel('heart')">
+  <div class="symbol">♡</div>
+  <h2>“Vén màn” tâm tư</h2>
+  <p>Gửi tâm tư và yêu cầu dành cho studio.</p>
+ </button>
+</div>
+
+<section class="panel" id="question">
+ <div class="panel-head">
+  <h2>Đặt câu hỏi ẩn danh</h2>
+  <button class="back" onclick="goHome()">← Quay lại</button>
+ </div>
+ <form id="questionForm">
+  <label>Tên người bạn muốn hỏi</label>
+  <input id="target" maxlength="120" required placeholder="Tên người ấy...">
+  <label>Câu hỏi</label>
+  <textarea id="questionText" maxlength="2000" required placeholder="Điều bạn muốn hỏi là..."></textarea>
+  <button class="send">Gửi câu hỏi ✦</button>
+  <div class="status" id="questionStatus"></div>
+ </form>
+</section>
+
+<section class="panel" id="heart">
+ <div class="panel-head">
+  <h2>“Vén màn” tâm tư</h2>
+  <button class="back" onclick="goHome()">← Quay lại</button>
+ </div>
+ <form id="heartForm">
+  <label>Tên bạn</label>
+  <input id="sender" maxlength="120" required placeholder="Tên của bạn...">
+  <label>Tên người ấy</label>
+  <input id="person" maxlength="120" required placeholder="Tên người ấy...">
+  <label>Yêu cầu đối với studio</label>
+  <textarea id="requests" maxlength="2000" required placeholder="Ví dụ: bịt mắt, chuẩn bị hoa, âm nhạc..."></textarea>
+  <button class="send">Gửi tâm tư ♡</button>
+  <div class="status" id="heartStatus"></div>
+ </form>
+</section>
+
+<footer>
+ 12A6 · Lưu giữ những điều chưa kịp nói<br><br>
+ <button class="secondary" onclick="toggleAdmin()">Khu vực quản trị</button>
+</footer>
+
+<section class="admin" id="admin">
+ <h2>Khu vực quản trị</h2>
+ <div id="loginBox">
+  <label>Email quản trị</label>
+  <input id="email" type="email" autocomplete="username">
+  <label>Mật khẩu</label>
+  <input id="password" type="password" autocomplete="current-password">
+  <button class="send" onclick="login()">Đăng nhập</button>
+ </div>
+ <div id="manageBox" hidden>
+  <p class="note" id="adminEmail"></p>
+  <button class="secondary" onclick="loadEntries()">Tải lại bài gửi</button>
+  <button class="secondary" onclick="logout()">Đăng xuất</button>
+  <div id="entries"></div>
+ </div>
+ <div class="status" id="adminStatus"></div>
+</section>
+</main>
+
+<script>
+/* THAY 2 GIÁ TRỊ BÊN DƯỚI BẰNG THÔNG TIN SUPABASE */
+const SUPABASE_URL = "https://iqgqftilgxcsvnvbyvsp.supabase.co/";
+const SUPABASE_KEY = "sb_publishable_-V7K934-RBbiNybPBFLZEw_VOQ38ugG";
+
+const configured =
+ !SUPABASE_URL.startsWith("DAN_") &&
+ !SUPABASE_KEY.startsWith("DAN_");
+
+const db = configured
+ ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
+ : null;
+
+function showPanel(id){
+ document.getElementById("home").style.display="none";
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+function goHome(){
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ document.getElementById("home").style.display="grid";
+}
+function toggleAdmin(){
+ document.getElementById("admin").classList.toggle("active");
+}
+async function sendData(form,payload,statusId){
+ const status=document.getElementById(statusId);
+ const button=form.querySelector(".send");
+ if(!configured){
+  status.className="status error";
+  status.textContent="Website chưa được kết nối Supabase.";
+  return;
+ }
+ button.disabled=true;
+ status.className="status";
+ status.textContent="Đang gửi...";
+ try{
+  const {error}=await db.from("submissions").insert(payload);
+  if(error) throw error;
+  form.reset();
+  status.className="status success";
+  status.textContent="Đã gửi thành công! Cảm ơn bạn ♡";
+ }catch(error){
+  console.error(error);
+  status.className="status error";
+  status.textContent="Gửi chưa thành công. Bạn thử lại nhé.";
+ }finally{
+  button.disabled=false;
+ }
+}
+document.getElementById("questionForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ sendData(e.currentTarget,{
+  type:"question",
+  target_name:document.getElementById("target").value.trim(),
+  question:document.getElementById("questionText").value.trim()
+ },"questionStatus");
+});
+document.getElementById("heartForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ sendData(e.currentTarget,{
+  type:"heart",
+  sender_name:document.getElementById("sender").value.trim(),
+  loved_name:document.getElementById("person").value.trim(),
+  studio_requests:document.getElementById("requests").value.trim()
+ },"heartStatus");
+});
+
+async function login(){
+ const status=document.getElementById("adminStatus");
+ if(!configured){status.textContent="Chưa cấu hình Supabase.";return;}
+ status.textContent="Đang đăng nhập...";
+ const {data,error}=await db.auth.signInWithPassword({
+  email:document.getElementById("email").value.trim(),
+  password:document.getElementById("password").value
+ });
+ if(error){status.textContent="Email hoặc mật khẩu chưa đúng.";return;}
+ document.getElementById("loginBox").hidden=true;
+ document.getElementById("manageBox").hidden=false;
+ document.getElementById("adminEmail").textContent=data.user.email;
+ status.textContent="";
+ await loadEntries();
+}
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("loginBox").hidden=false;
+ document.getElementById("manageBox").hidden=true;
+ document.getElementById("entries").replaceChildren();
+}
+async function loadEntries(){
+ const holder=document.getElementById("entries");
+ const status=document.getElementById("adminStatus");
+ holder.replaceChildren();
+ const {data,error}=await db.from("submissions")
+  .select("*").order("created_at",{ascending:false});
+ if(error){status.textContent="Không thể tải bài gửi.";return;}
+ status.textContent=data.length+" bài gửi";
+ data.forEach(item=>{
+  const box=document.createElement("article");
+  box.className="entry";
+  const heading=document.createElement("strong");
+  heading.textContent=item.type==="question"?"✉ Câu hỏi ẩn danh":"♡ Vén màn tâm tư";
+  box.append(heading);
+  const fields=item.type==="question"
+   ? [["Người được hỏi",item.target_name],["Câu hỏi",item.question]]
+   : [["Tên bạn",item.sender_name],["Người ấy",item.loved_name],["Yêu cầu studio",item.studio_requests]];
+  fields.forEach(([name,value])=>{
+   const p=document.createElement("p");
+   const b=document.createElement("b");
+   b.textContent=name+": ";
+   p.append(b,document.createTextNode(value||""));
+   box.append(p);
+  });
+  holder.append(box);
+ });
+}
+</script>
+</body>
+</html>
+
